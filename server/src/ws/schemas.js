@@ -1,0 +1,56 @@
+const { z } = require("zod");
+
+const telemetrySchema = z.object({
+  type: z.literal("telemetry"),
+  uptimeMs: z.number().int().nonnegative(),
+  helmetWorn: z.boolean(),
+  strapLocked: z.boolean(),
+  alcoholAdc: z.number().int().min(0).max(4095),
+  alcoholDetected: z.boolean(),
+  accel: z.number().min(0).max(200),
+  accelPeak: z.number().min(0).max(200),
+  mpuOk: z.boolean(),
+  monitoring: z.boolean(),
+  relayEnabled: z.boolean(),
+  rearLed: z.boolean(),
+});
+
+const eventSchema = z.object({
+  type: z.literal("event"),
+  event: z.enum([
+    "FALL_DETECTED",
+    "SMS_RESULT",
+    "ALCOHOL_BLOCK",
+    "SENSOR_FAULT",
+    "HELMET_WORN",
+    "HELMET_REMOVED",
+    "STRAP_LOCKED",
+    "STRAP_OPEN",
+    "DEVICE_HELLO",
+  ]),
+  message: z.string().max(200).optional(),
+  accel: z.number().optional(),
+});
+
+const commandSchema = z.object({
+  command: z.enum(["RESET_ALERT"]),
+});
+
+const configUpdateSchema = z.object({
+  alcoholLimit: z.number().int().min(0).max(4095).optional(),
+  impactLimit: z.number().min(10).max(78).optional(),
+  impactConfirmCount: z.number().int().min(1).max(10).optional(),
+}).refine(
+  (data) =>
+    data.alcoholLimit !== undefined ||
+    data.impactLimit !== undefined ||
+    data.impactConfirmCount !== undefined,
+  { message: "At least one config field must be provided" }
+);
+
+module.exports = {
+  telemetrySchema,
+  eventSchema,
+  commandSchema,
+  configUpdateSchema,
+};
