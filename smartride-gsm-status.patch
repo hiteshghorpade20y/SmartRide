@@ -1,0 +1,147 @@
+diff --git a/client/src/components/status/GsmCard.jsx b/client/src/components/status/GsmCard.jsx
+new file mode 100644
+index 0000000..bbe7616
+--- /dev/null
++++ b/client/src/components/status/GsmCard.jsx
+@@ -0,0 +1,70 @@
++import React from "react";
++import { RadioTower } from "lucide-react";
++
++// AT+CSQ value (0-31) -> 0..4 bars + label
++function signalInfo(csq) {
++  if (typeof csq !== "number") return { bars: 0, label: "Unknown" };
++  if (csq >= 20) return { bars: 4, label: "Excellent" };
++  if (csq >= 15) return { bars: 3, label: "Good" };
++  if (csq >= 10) return { bars: 2, label: "OK" };
++  if (csq >= 2) return { bars: 1, label: "Weak" };
++  return { bars: 0, label: "No signal" };
++}
++
++export function GsmCard({ gsmOk, gsmRegistered, gsmSignal, online }) {
++  const known = online && typeof gsmOk === "boolean";
++  const ready = known && gsmOk && gsmRegistered;
++  const { bars, label } = signalInfo(gsmSignal);
++
++  let title = "—";
++  let detail = "Waiting for helmet";
++  if (known && !gsmOk) {
++    title = "Not Responding";
++    detail = "Check GSM power (needs ~2 A peaks) and TX/RX wires";
++  } else if (known && !gsmRegistered) {
++    title = "No Network";
++    detail = "SIM not registered yet. Check SIM, balance and antenna";
++  } else if (ready) {
++    title = "SMS Ready";
++    detail = `Network registered · Signal ${label}${typeof gsmSignal === "number" ? ` (${gsmSignal}/31)` : ""}`;
++  } else if (online) {
++    detail = "Firmware does not report GSM status";
++  }
++
++  const iconStyle = ready
++    ? "bg-emerald-950/60 text-emerald-400 border border-emerald-800/60"
++    : known
++    ? "bg-red-950/60 text-red-400 border border-red-800/60"
++    : "bg-slate-800/80 text-slate-400 border border-slate-700/60";
++
++  return (
++    <div className={`telemetry-card p-5 flex flex-col justify-between ${!online ? "opacity-60" : ""}`}>
++      <div className="flex items-center justify-between">
++        <span className="text-xs font-semibold tracking-wider text-slate-400 uppercase">
++          GSM Module (SOS SMS)
++        </span>
++        <div className={`p-2 rounded-lg ${iconStyle}`}>
++          <RadioTower size={18} />
++        </div>
++      </div>
++
++      <div className="mt-4">
++        <div className="flex items-end justify-between">
++          <div className="text-2xl font-bold text-white tracking-tight">{title}</div>
++          {known && gsmOk && (
++            <div className="flex items-end gap-1 h-6" aria-label={`Signal ${label}`}>
++              {[1, 2, 3, 4].map((b) => (
++                <span
++                  key={b}
++                  className={`w-1.5 rounded-sm ${b <= bars ? "bg-emerald-400" : "bg-slate-700"}`}
++                  style={{ height: `${b * 25}%` }}
++                />
++              ))}
++            </div>
++          )}
++        </div>
++        <p className={`mt-2 text-xs ${known && !ready ? "text-red-400" : "text-slate-400"}`}>{detail}</p>
++      </div>
++    </div>
++  );
++}
+diff --git a/client/src/components/status/LocationCard.jsx b/client/src/components/status/LocationCard.jsx
+index 60017ce..fa4b18a 100644
+--- a/client/src/components/status/LocationCard.jsx
++++ b/client/src/components/status/LocationCard.jsx
+@@ -10,7 +10,7 @@ export function LocationCard({ gpsFix, lat, lng, satellites, speedKmph, online }
+ 
+   return (
+     <div
+-      className={`telemetry-card p-5 flex flex-col justify-between md:col-span-2 lg:col-span-3 ${
++      className={`telemetry-card p-5 flex flex-col justify-between md:col-span-2 lg:col-span-2 ${
+         !online ? "opacity-60" : ""
+       }`}
+     >
+@@ -30,7 +30,7 @@ export function LocationCard({ gpsFix, lat, lng, satellites, speedKmph, online }
+       </div>
+ 
+       <div className="mt-4 flex flex-col lg:flex-row gap-4">
+-        <div className="lg:w-1/3 space-y-2">
++        <div className="lg:w-2/5 space-y-2">
+           <div className="text-2xl font-bold text-white tracking-tight">
+             {!online ? "—" : hasFix ? "Location Locked" : "Waiting for GPS Fix"}
+           </div>
+@@ -72,7 +72,7 @@ export function LocationCard({ gpsFix, lat, lng, satellites, speedKmph, online }
+           <iframe
+             title="Helmet location"
+             src={embedUrl}
+-            className="w-full lg:w-2/3 h-56 rounded-lg border border-slate-700/60"
++            className="w-full lg:w-3/5 h-56 rounded-lg border border-slate-700/60"
+             loading="lazy"
+             referrerPolicy="no-referrer-when-downgrade"
+           />
+diff --git a/client/src/components/status/StatusGrid.jsx b/client/src/components/status/StatusGrid.jsx
+index 5907137..81c3ad9 100644
+--- a/client/src/components/status/StatusGrid.jsx
++++ b/client/src/components/status/StatusGrid.jsx
+@@ -7,6 +7,7 @@ import { ImpactCard } from "./ImpactCard";
+ import { RelayCard } from "./RelayCard";
+ import { SystemCard } from "./SystemCard";
+ import { LocationCard } from "./LocationCard";
++import { GsmCard } from "./GsmCard";
+ 
+ export function StatusGrid({ configLimit = 1800, impactLimit = 25.0 }) {
+   const { state } = useDeviceState();
+@@ -52,6 +53,12 @@ export function StatusGrid({ configLimit = 1800, impactLimit = 25.0 }) {
+         lastSeen={lastSeen}
+         online={online}
+       />
++      <GsmCard
++        gsmOk={t.gsmOk}
++        gsmRegistered={t.gsmRegistered}
++        gsmSignal={t.gsmSignal}
++        online={online}
++      />
+       <LocationCard
+         gpsFix={t.gpsFix}
+         lat={t.lat}
+diff --git a/server/src/ws/schemas.js b/server/src/ws/schemas.js
+index ea42334..e1edfc7 100644
+--- a/server/src/ws/schemas.js
++++ b/server/src/ws/schemas.js
+@@ -19,6 +19,10 @@ const telemetrySchema = z.object({
+   lng: z.number().min(-180).max(180).optional(),
+   satellites: z.number().int().min(0).max(60).optional(),
+   speedKmph: z.number().min(0).max(500).optional(),
++  // Optional GSM module status
++  gsmOk: z.boolean().optional(),
++  gsmRegistered: z.boolean().optional(),
++  gsmSignal: z.number().int().min(0).max(31).optional(),
+ });
+ 
+ const eventSchema = z.object({

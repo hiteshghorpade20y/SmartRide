@@ -6,6 +6,8 @@ import { AlcoholCard } from "./AlcoholCard";
 import { ImpactCard } from "./ImpactCard";
 import { RelayCard } from "./RelayCard";
 import { SystemCard } from "./SystemCard";
+import { LocationCard } from "./LocationCard";
+import { GsmCard } from "./GsmCard";
 
 export function StatusGrid({ configLimit = 1800, impactLimit = 25.0 }) {
   const { state } = useDeviceState();
@@ -49,6 +51,20 @@ export function StatusGrid({ configLimit = 1800, impactLimit = 25.0 }) {
         rearLed={t.rearLed}
         uptimeMs={t.uptimeMs || 0}
         lastSeen={lastSeen}
+        online={online}
+      />
+      <GsmCard
+        gsmOk={t.gsmOk}
+        gsmRegistered={t.gsmRegistered}
+        gsmSignal={t.gsmSignal}
+        online={online}
+      />
+      <LocationCard
+        gpsFix={t.gpsFix}
+        lat={t.lat}
+        lng={t.lng}
+        satellites={t.satellites}
+        speedKmph={t.speedKmph}
         online={online}
       />
     </div>

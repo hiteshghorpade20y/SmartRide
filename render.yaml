@@ -1,0 +1,29 @@
+# Render Blueprint for the SmartRide backend (Express + device WebSocket + Socket.IO).
+# Render dashboard > New > Blueprint > pick this repo.
+# The database lives on Neon (free, does not expire) - paste its URL as DATABASE_URL.
+services:
+  - type: web
+    name: smartride-server
+    runtime: node
+    plan: free
+    region: singapore
+    rootDir: server
+    buildCommand: npm ci
+    # migrations are idempotent (IF NOT EXISTS / ON CONFLICT), safe on every start
+    startCommand: npm run migrate && npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false          # paste the Neon connection string
+      - key: DEVICE_KEY
+        sync: false          # long random string, same value goes in the firmware
+      - key: CLIENT_ORIGIN
+        sync: false          # your Vercel URL, e.g. https://smartride.vercel.app
+      - key: DEFAULT_DEVICE_ID
+        value: SAFERIDE-01
+      - key: TELEMETRY_STORE_INTERVAL_MS
+        value: "5000"
+      - key: DEVICE_OFFLINE_TIMEOUT_MS
+        value: "30000"

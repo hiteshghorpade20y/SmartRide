@@ -13,6 +13,16 @@ const telemetrySchema = z.object({
   monitoring: z.boolean(),
   relayEnabled: z.boolean(),
   rearLed: z.boolean(),
+  // Optional GPS fields (NEO-6M on the helmet)
+  gpsFix: z.boolean().optional(),
+  lat: z.number().min(-90).max(90).optional(),
+  lng: z.number().min(-180).max(180).optional(),
+  satellites: z.number().int().min(0).max(60).optional(),
+  speedKmph: z.number().min(0).max(500).optional(),
+  // Optional GSM module status
+  gsmOk: z.boolean().optional(),
+  gsmRegistered: z.boolean().optional(),
+  gsmSignal: z.number().int().min(0).max(31).optional(),
 });
 
 const eventSchema = z.object({
@@ -30,6 +40,9 @@ const eventSchema = z.object({
   ]),
   message: z.string().max(200).optional(),
   accel: z.number().optional(),
+  // Optional GPS location attached to FALL_DETECTED
+  lat: z.number().min(-90).max(90).optional(),
+  lng: z.number().min(-180).max(180).optional(),
 });
 
 const commandSchema = z.object({

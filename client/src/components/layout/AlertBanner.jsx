@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from "react";
 import { useDeviceState } from "../../hooks/useDeviceState";
 import { ackEvent } from "../../api/client";
 import { formatTime } from "../../utils/format";
-import { AlertOctagon, CheckCircle2 } from "lucide-react";
+import { AlertOctagon, CheckCircle2, MapPin } from "lucide-react";
 
 export function AlertBanner() {
   const { state, dispatch } = useDeviceState();
@@ -49,7 +49,12 @@ export function AlertBanner() {
     }
   };
 
-  const accel = activeAlert.payload?.accel ? `${activeAlert.payload.accel} m/s²` : "";
+  const accel = activeAlert.payload?.accel ? `${Number(activeAlert.payload.accel).toFixed(1)} m/s²` : "";
+  const { lat, lng } = activeAlert.payload || {};
+  const mapsUrl =
+    typeof lat === "number" && typeof lng === "number"
+      ? `https://maps.google.com/?q=${lat.toFixed(6)},${lng.toFixed(6)}`
+      : null;
 
   return (
     <div className="sticky top-0 z-50 bg-red-950 border-b border-red-800 text-red-100 shadow-md">
@@ -73,6 +78,18 @@ export function AlertBanner() {
           </div>
         </div>
 
+        <div className="flex items-center gap-2">
+        {mapsUrl && (
+          <a
+            href={mapsUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-red-800 hover:bg-red-700 text-white border border-red-600 transition-colors"
+          >
+            <MapPin size={14} />
+            <span>Open Crash Location</span>
+          </a>
+        )}
         <button
           onClick={handleAcknowledge}
           className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-slate-100 text-red-900 shadow-sm transition-colors"
@@ -80,6 +97,7 @@ export function AlertBanner() {
           <CheckCircle2 size={14} />
           <span>Acknowledge Alert</span>
         </button>
+        </div>
       </div>
     </div>
   );

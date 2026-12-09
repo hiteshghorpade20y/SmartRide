@@ -108,7 +108,12 @@ function initDeviceGateway(wss, broadcastCallback) {
         const ev = await eventService.create({
           type: validMsg.event,
           message: validMsg.message || null,
-          payload: { accel: validMsg.accel || 0 },
+          payload: {
+            accel: validMsg.accel || 0,
+            ...(validMsg.lat !== undefined && validMsg.lng !== undefined
+              ? { lat: validMsg.lat, lng: validMsg.lng }
+              : {}),
+          },
           sessionId: deviceStateService.currentSessionId,
           deviceId,
         });
