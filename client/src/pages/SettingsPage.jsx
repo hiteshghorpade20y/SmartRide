@@ -99,7 +99,7 @@ export function SettingsPage() {
               </span>
             </div>
             <p className="text-xs text-slate-400 mb-3">
-              Vector acceleration magnitude required to confirm an accident. MPU6050 full scale is ±8g (~78.4 m/s²).
+              Vector acceleration magnitude required to confirm an accident. The MPU full scale is ±8g (~78.4 m/s²).
             </p>
             <input
               type="range"

@@ -16,7 +16,7 @@ export function SystemCard({ mpuOk = true, rearLed = false, uptimeMs = 0, lastSe
 
       <div className="mt-4 grid grid-cols-2 gap-3 text-xs">
         <div>
-          <span className="text-slate-400 text-[11px] block">MPU6050 Bus</span>
+          <span className="text-slate-400 text-[11px] block">MPU Motion Sensor</span>
           <div className="flex items-center gap-1.5 font-medium mt-0.5">
             {mpuOk ? (
               <>

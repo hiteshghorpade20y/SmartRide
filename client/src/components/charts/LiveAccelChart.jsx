@@ -26,7 +26,7 @@ export function LiveAccelChart({ points = [], limit = 25.0 }) {
             Live Acceleration Dynamics (Last 60s)
           </h3>
           <p className="text-xs text-slate-400">
-            Real-time total acceleration vector magnitude from MPU6050
+            Real-time total acceleration vector magnitude from the MPU sensor
           </p>
         </div>
 

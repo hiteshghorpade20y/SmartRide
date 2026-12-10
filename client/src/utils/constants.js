@@ -2,7 +2,7 @@ export const EVENT_DESCRIPTIONS = {
   FALL_DETECTED: "Crash / Severe Impact Detected",
   SMS_RESULT: "Emergency SMS Status",
   ALCOHOL_BLOCK: "Alcohol Vapor Safety Threshold Exceeded",
-  SENSOR_FAULT: "MPU6050 Accelerometer Hardware Fault",
+  SENSOR_FAULT: "MPU Accelerometer Hardware Fault",
   HELMET_WORN: "Helmet Worn On Head",
   HELMET_REMOVED: "Helmet Removed",
   STRAP_LOCKED: "Chin Strap Buckled",

@@ -23,6 +23,9 @@ const telemetrySchema = z.object({
   gsmOk: z.boolean().optional(),
   gsmRegistered: z.boolean().optional(),
   gsmSignal: z.number().int().min(0).max(31).optional(),
+  // Optional: helmet tells the website which sensors are fitted
+  strapInstalled: z.boolean().optional(),
+  gpsInstalled: z.boolean().optional(),
 });
 
 const eventSchema = z.object({

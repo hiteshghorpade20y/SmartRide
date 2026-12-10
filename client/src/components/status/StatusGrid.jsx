@@ -18,17 +18,17 @@ export function StatusGrid({ configLimit = 1800, impactLimit = 25.0 }) {
   // Compute interlock reasons
   const reasons = [];
   if (!t.helmetWorn) reasons.push("Helmet head contact sensor absent");
-  if (!t.strapLocked) reasons.push("Chin strap buckle unlatched");
+  if (t.strapInstalled !== false && !t.strapLocked) reasons.push("Chin strap buckle unlatched");
   if (t.alcoholDetected || (t.alcoholAdc !== undefined && t.alcoholAdc > configLimit)) {
     reasons.push("Alcohol concentration exceeds safety limit");
   }
-  if (t.mpuOk === false) reasons.push("MPU6050 accelerometer communication failure");
+  if (t.mpuOk === false) reasons.push("MPU accelerometer communication failure");
   if (activeAlert) reasons.push("Active fall alert pending manual acknowledgment & reset");
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
       <HelmetCard worn={t.helmetWorn} online={online} />
-      <StrapCard locked={t.strapLocked} online={online} />
+      <StrapCard locked={t.strapLocked} online={online} installed={t.strapInstalled} />
       <AlcoholCard
         value={t.alcoholAdc || 0}
         limit={configLimit}
@@ -59,6 +59,7 @@ export function StatusGrid({ configLimit = 1800, impactLimit = 25.0 }) {
         gsmSignal={t.gsmSignal}
         online={online}
       />
+      {t.gpsInstalled !== false && (
       <LocationCard
         gpsFix={t.gpsFix}
         lat={t.lat}
@@ -67,6 +68,7 @@ export function StatusGrid({ configLimit = 1800, impactLimit = 25.0 }) {
         speedKmph={t.speedKmph}
         online={online}
       />
+      )}
     </div>
   );
 }
